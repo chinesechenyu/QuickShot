@@ -9,59 +9,84 @@
 
 专为 **Windows HDR 显示器、多屏环境、游戏（含反作弊）与桌面宏控制台（Stream Deck / Ulanzi Studio 等）** 打造的轻量级免安装截屏工具集。
 
+> **15 秒看懂它能干什么：**
+> 只需在控制台绑定 **1 个宏键**（一键截屏.exe），即可在 **8 种底层截屏方式**之间自由切换；纯 WinGUI 零黑框、不抢焦点、**零后台常驻**，完美解决 HDR 截图过曝发白与游戏反作弊屏蔽按键两大痛点。
+
 ---
 
-## 核心亮点
-
-- **零后台常驻**：纯 WinGUI 子系统（不闪黑框、不抢焦点），执行完毕立即退出，待机 0% CPU / 0 MB 内存。
-- **HDR 原生静默直截**：通过 **DXGI 1.5 (`DuplicateOutput1`)** 直接读取显卡帧缓冲，无需模拟任何按键，自动依据系统 SDR 内容亮度滑块进行平滑色调映射，支持同步输出 **16-bit 真 HDR `.jxr`** 原图与自然观感 `.png`。
-- **抗 UIPI / 按键过滤**：`ms-screenclip:` 协议直调自由截图 + GDI / DXGI 无按键直截，绕过管理员窗口与反作弊对虚拟按键的拦截。
-- **二合一集成版**：1 个宏键 + 现代 Fluent 图形化配置端，支持 8 种模式切换、OSD 浮窗提示与快门音效。
-
-## 目录结构
-
-| 目录 | 说明 |
-| --- | --- |
-| `integrated/` | **推荐**：二合一集成版源码、构建脚本与控制台透明图标 |
-| `hdr-direct/` | 独立 DXGI 1.5 原生 HDR 静默直截版（仅 PNG / PNG + JXR） |
-| `src/` | 经典单模式工具集源码（自由截图、Win+PrtSc、Win+Alt+PrtSc、GDI 直截等） |
-| `docs/` | 详细中文使用说明与实战技巧 |
-
-## 界面预览 / 宏键图标
+## 界面预览
 
 ![QuickShot 配置界面](./docs/screenshots/ui-config.png)
 
+## 8 种截屏方式一览与横向对比
+
+![8 种截屏模式特写](./docs/screenshots/section1-modes.png)
+
+| # | 模式名称 | 底层机制 | 0 按键防拦截 | HDR 防过曝 | 保留真 HDR .jxr | 截取范围 | 一句话核心特色（相比其他模式） |
+| :-: | --- | --- | :-: | :-: | :-: | --- | --- |
+| **1** | **HDR 无按键静默直截 · 仅 PNG** *(推荐)* | DXGI 1.5 直抓 | ✅ | ✅ | ❌ | 鼠标所在屏 | **日常 HDR 首选**：不发按键直接读显存，按系统 SDR 亮度自动色调映射不过曝 |
+| **2** | **HDR 无按键静默直截 · PNG + 真 HDR** | DXGI 1.5 + WIC | ✅ | ✅ | ✅ | 鼠标所在屏 | **画质党收藏**：同上，HDR 下额外同步存一份 **16-bit 真 HDR 原图 .jxr** |
+| **3** | **自由区域截图 (Win+Shift+S)** | ms-screenclip: 协议 | ✅ | 视系统设置 | ❌ | 手动框选 | **框选最稳**：0 模拟按键直调系统截图蒙层，无视 Win 键屏蔽与 UIPI 权限隔离 |
+| **4** | **Xbox Game Bar 游戏 HDR 截屏** | 硬件扫描码 | 需提权 | ✅ | ✅ | 当前游戏窗口 | **沿用微软生态**：触发 Win+Alt+PrtSc，自动按游戏名归档至 Videos\Captures |
+| **5** | **系统原生全屏保存 (Win+PrtSc)** | 硬件扫描码 | 需提权 | 默认易过曝 | ❌ | 双屏拼接 | **原生习惯**：精准扫描码触发系统全屏截图并保存至默认截图目录 |
+| **6** | **普通全屏剪贴板 (PrtSc)** | 硬件扫描码 | 需提权 | 默认易过曝 | ❌ | 双屏拼接 | **不占磁盘**：仅复制到系统剪贴板，适合临时粘贴聊天 |
+| **7** | **GDI 极速防拦截直截 · 当前单屏** | GDI BitBlt | ✅ | ❌ (仅 SDR) | ❌ | 鼠标所在屏 | **SDR 极速最稳**：纯 Win32 API 零延迟抓取当前屏（开 HDR 请选 1/2） |
+| **8** | **GDI 极速防拦截直截 · 双屏全景** | GDI BitBlt | ✅ | ❌ (仅 SDR) | ❌ | 全部显示器拼接 | **多屏一张收齐**：无按键一次抓取所有显示器并拼接成全景 PNG |
+
+### 每种方式怎么选？（逐条特色提醒）
+
+1. **HDR 无按键静默直截 · 仅 PNG（默认推荐）**
+   - 直接走 **DXGI 1.5 (DuplicateOutput1)** 抓取显卡帧缓冲，绕过内核反作弊对虚拟按键的过滤。
+   - 自动读取 Windows「SDR 内容亮度」滑块做平滑高光压缩，发微信/QQ 不会发白刺眼；未开 HDR 时自动无损直出 SDR PNG。
+2. **HDR 无按键静默直截 · PNG + 真 HDR .jxr**
+   - 与模式 1 相同，但仅在显示器确实开启 HDR 时，通过 WIC 原生编码器**额外保存一份 16-bit 真 HDR 原图 .jxr**（与 Xbox Game Bar 同格式，可用 Windows 照片 HDR 查看器浏览）。
+3. **自由区域截图（Win + Shift + S）**
+   - 与普通热键不同，它**不模拟按键**，而是直接调用系统协议 ms-screenclip: 拉起截图工具，因此即使游戏禁用了 Win 键或处于管理员权限也能稳定框选。
+4. **Xbox Game Bar 游戏 HDR 截屏（Win + Alt + PrtSc）**
+   - 使用完整硬件扫描码与扩展键标志触发系统 Game Bar，天然支持真 HDR .jxr + .png，并自动用**当前游戏名称**作为文件名前缀归档。
+5. **系统原生全屏保存（Win + PrtSc）**
+   - 适合习惯系统默认命名规则与默认截图目录的用户；硬件扫描码保证 explorer.exe 不漏检（双屏环境会拼接）。
+6. **普通全屏剪贴板（PrtSc）**
+   - 不产生任何本地文件，抓完直接 Ctrl+V 粘贴。
+7. **GDI 极速防拦截直截 · 当前单屏**
+   - **SDR 显示器首选**：纯 GDI BitBlt + Per-Monitor DPI V2，无需按键模拟、极快极省资源，但**不支持 HDR 色调映射**。
+8. **GDI 极速防拦截直截 · 双屏全景**
+   - 无需按键模拟，一次把主副屏全部画面无缝拼成一张全景 PNG 并写入剪贴板。
+
+---
+
+## 保存目录、剪贴板与一键绑定宏键
+
+![保存目录与宏键绑定特写](./docs/screenshots/section2-save-macro.png)
+
+- **直截保存目录**：支持自由浏览、恢复默认或一键打开截图文件夹。
+- **同时写入剪贴板**：开启后，直截存盘的同时自动写入剪贴板，切回聊天框直接 Ctrl+V。
+- **复制「一键截屏.exe」路径**：整个控制台只需绑定这 **1 个 .exe**，换模式只需在配置端切换，无需重绑按键。
+- **左侧导航**还提供 **「OSD 浮窗与外观」**（副屏优先、自由拖拽）与 **「提示音设置」**（内置快门音或自定义音频）。
+
+## 配套透明宏键图标
+
 <p align="left">
-  <img src="./hdr-direct/HDR截屏图标_透明背景.png" width="72" alt="HDR Icon" />
-  <img src="./hdr-direct/HDR截屏图标_剪刀极简版.png" width="72" alt="HDR Scissor Icon" />
+  <img src="./hdr-direct/HDR截屏图标_透明背景.png" width="76" alt="HDR Icon" />
+  <img src="./hdr-direct/HDR截屏图标_剪刀极简版.png" width="76" alt="HDR Scissor Icon" />
 </p>
 
-## 快速使用
+## 快速下载与从源码编译
 
-1. 前往 **[Releases](https://github.com/chinesechenyu/QuickShot/releases)** 下载编译好的 `.exe` 工具包。
-2. 推荐绑定 **`一键截屏.exe`** 到你的控制台宏键，并通过 **`一键截屏配置.exe`** 选择模式、输出目录、OSD 浮窗和提示音。
-3. 详见 [中文使用指南](./docs/GUIDE.zh-CN.md) 与 [集成版说明](./docs/INTEGRATED.zh-CN.md)。
-
-## 从源码编译
-
-无需安装 Visual Studio，在 Windows PowerShell 中运行对应目录下的 `build.ps1`（使用系统自带 .NET `csc.exe`）：
-
-```powershell
-# 编译集成版
+1. 前往 **[Releases](https://github.com/chinesechenyu/QuickShot/releases)** 下载编译好的 .exe 工具包。
+2. 详细实战技巧见 [中文使用指南](./docs/GUIDE.zh-CN.md) 与 [集成版说明](./docs/INTEGRATED.zh-CN.md)。
+3. 从源码编译（无需 Visual Studio）：
+`powershell
 powershell -ExecutionPolicy Bypass -File .\integrated\build.ps1
-
-# 编译 HDR 静默直截版
 powershell -ExecutionPolicy Bypass -File .\hdr-direct\build.ps1
-
-# 编译经典多模式版
 powershell -ExecutionPolicy Bypass -File .\src\build.ps1
-```
+`
 
 ## 安全与免责声明
 
-- 所有 `.exe` 均由本仓库公开源码直接编译，零第三方依赖、零联网行为。
-- 由于部分经典模式使用了硬件扫描码模拟按键，个别杀毒软件可能会出现误报，你也可以随时自行通过 `build.ps1` 编译使用。
+- 所有 .exe 均由本仓库公开源码直接编译，零第三方依赖、零联网行为。
+- 经典扫描码模式（#4/#5/#6）使用硬件扫描码触发系统键，个别杀毒软件可能会误报，你可随时通过 uild.ps1 自行编译。
 
 ## License
 
-[MIT License](./LICENSE)
+[MIT License](./LICENSE)（完全开源，无任何限制）
