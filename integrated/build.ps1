@@ -9,7 +9,8 @@ $src = Join-Path $root "src"
 $common = @(
     (Join-Path $src "Config.cs"),
     (Join-Path $src "Sound.cs"),
-    (Join-Path $src "Osd.cs")
+    (Join-Path $src "Osd.cs"),
+    (Join-Path $src "HotkeySupport.cs")
 )
 
 $runnerOut = Join-Path $root "一键截屏.exe"

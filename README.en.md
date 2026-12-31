@@ -64,3 +64,24 @@ powershell -ExecutionPolicy Bypass -File .\src\build.ps1
 ## License
 
 [MIT License](./LICENSE)
+
+---
+
+## ⌨️ Optional Global Hotkey Binding (New · Off by Default)
+
+For users **without a macro deck or hardware console**, this release adds an **optional global hotkey binding** feature:
+
+- **Off by default · Zero background footprint**: When disabled, **no resident process runs and no system hook is installed (0 MB RAM / 0% CPU)**. Existing macro/CLI usage remains **100% unchanged**.
+- **Instant kill switch**: Uncheck and click **Save & Apply** in settings (or run `--hotkey-stop`) to immediately stop the listener and remove any auto-start entry.
+- **Ultra-lightweight & event-driven**: Uses a native Win32 `WH_KEYBOARD_LL` hook with a blocking message loop (**0.0% idle CPU**, minimal memory).
+- **Flexible key rules**:
+  - **Single key**: Allows every key **except** bare letters (`A–Z`) and digits (`0–9`) — e.g. **Menu (`AppsKey`)**, `F1–F24`, `Pause`, `ScrollLock`, `Insert/Delete/Home/End/PageUp/PageDown`, arrows, punctuation, etc.
+  - **Key combos**: With any modifier (`Ctrl` / `Alt` / `Shift` / `Win` / `Menu`), **all keys including letters and digits are allowed** (e.g. `Menu + Q`, `Ctrl + Alt + 1`).
+- **Smart `Menu (AppsKey)` handling**: Works both as a standalone trigger (fires on release without popping up the context menu) and as a custom modifier prefix.
+- **Optional auto-start**: Only active while hotkey listening is enabled; automatically cleaned up when disabled.
+
+> **CLI flags**: `--hotkey-daemon` (start lightweight listener) / `--hotkey-stop` (stop listener & remove auto-start).
+
+> **Settings entry**: Click **全局快捷键 (Global Hotkey)** in the sidebar of `一键截屏配置.exe`.
+
+> **Latest version**: `v1.1.0`

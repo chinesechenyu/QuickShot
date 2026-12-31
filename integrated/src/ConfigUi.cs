@@ -187,7 +187,7 @@ namespace OneClickShot
             None, Tab, ModeRow, BrowseDir, ResetDir, OpenDir, ToggleClip, CopyExe,
             ToggleOsd, MonitorBtn, PosBtn, DragPos, ThemeBtn, ZoomBtn, SliderDuration,
             ToggleSound, PresetBtn, BrowseSound, ClearSound, SliderVolume, TestSound,
-            TestAll, RunNow, CloseBtn
+            TestAll, RunNow, CloseBtn, HotkeyBtn
         }
 
         private struct HitBox
@@ -527,6 +527,23 @@ namespace OneClickShot
                 }
             }
 
+            var hkBtnRect = new RectangleF(S(14), S(84 + 3 * 62), sideW - S(28), S(54));
+            AddHit(HitKind.HotkeyBtn, hkBtnRect, 0);
+            bool hkRunning = HotkeyService.IsDaemonRunning();
+            bool hkHov = IsHover(HitKind.HotkeyBtn, 0);
+            if (hkHov) FillRound(g, hkBtnRect, S(10), pal.RowHover);
+            StrokeRound(g, hkBtnRect, S(10), hkRunning ? pal.OkFg : pal.Divider, Math.Max(1f, S(1)));
+            using (var f1 = new Font("Microsoft YaHei UI", S(14), FontStyle.Bold, GraphicsUnit.Pixel))
+            using (var f2 = new Font("Microsoft YaHei UI", S(11.5f), FontStyle.Regular, GraphicsUnit.Pixel))
+            using (var b1 = new SolidBrush(hkRunning ? pal.OkFg : pal.TextPrimary))
+            using (var b2 = new SolidBrush(pal.TextMuted))
+            {
+                g.DrawString("全局快捷键", f1, b1, hkBtnRect.X + S(14), hkBtnRect.Y + S(8));
+                var hkCfg = HotkeyConfig.Load();
+                string hkSub = hkRunning ? ("已启用 · " + HotkeyService.FormatHotkey(hkCfg.VkCode, hkCfg.Modifiers)) : "默认关闭 · 点击绑定";
+                g.DrawString(hkSub, f2, b2, hkBtnRect.X + S(14), hkBtnRect.Y + S(30));
+            }
+
             var infoBox = new RectangleF(S(14), height - S(100), sideW - S(28), S(82));
             FillRound(g, infoBox, S(10), pal.Card);
             StrokeRound(g, infoBox, S(10), pal.CardBorder, Math.Max(1f, S(1)));
@@ -535,8 +552,8 @@ namespace OneClickShot
             using (var b1 = new SolidBrush(pal.OkFg))
             using (var b2 = new SolidBrush(pal.TextSecondary))
             {
-                g.DrawString("● 零后台常驻", f1, b1, infoBox.X + S(12), infoBox.Y + S(12));
-                g.DrawString("窗口支持自由缩放\n控制台仅绑 1 个 exe", f2, b2, infoBox.X + S(12), infoBox.Y + S(35));
+                g.DrawString(hkRunning ? "● 热键监听运行中" : "● 零后台常驻", f1, b1, infoBox.X + S(12), infoBox.Y + S(12));
+                g.DrawString(hkRunning ? "可随时关闭恢复零驻留\n仍支持控制台宏绑定" : "窗口支持自由缩放\n控制台仅绑 1 个 exe", f2, b2, infoBox.X + S(12), infoBox.Y + S(35));
             }
 
             // 2. Main Content
@@ -1033,6 +1050,11 @@ namespace OneClickShot
                     if (File.Exists(runner)) Process.Start(runner);
                     break;
                 case HitKind.CloseBtn: _cfg.Save(); Close(); break;
+                case HitKind.HotkeyBtn:
+                    using (var hkDlg = new HotkeySettingsForm())
+                        hkDlg.ShowDialog(this);
+                    Invalidate();
+                    break;
             }
         }
     }
